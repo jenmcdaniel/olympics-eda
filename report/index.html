@@ -7,89 +7,88 @@
 <meta name="description" content="Where Team USA could focus to win more Olympic medals: an analysis of 271,116 athlete entries (1896–2016) with Python and SQL, by Jen McDaniel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* Colors and fonts match jensmcdaniel.com */
   :root {
-    --blue: #0096C7;       /* tropical-water blue */
-    --blue-deep: #0077B6;
-    --ink: #1F2933;
-    --muted: #5B6770;
-    --line: #E3E7EA;
-    --bg: #F6F8F9;          /* very light gray */
-    --card: #FFFFFF;
-    --coral: #E76F51;
+    --bg: #e6e9ed;        /* light cool gray */
+    --card: #f9fafb;
+    --ink: #1b2a41;       /* navy */
+    --muted: #44505f;
+    --accent: #8a0f14;    /* blood red */
+    --accent-dark: #6a0a0e;
+    --accent-soft: #ead3d4;
+    --sea: #0b6468;       /* teal */
+    --sea-soft: #d3e6e6;
+    --line: #ccd2d9;
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font: 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  }
-  a { color: var(--blue-deep); }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.65 "Nunito Sans", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+  h1, h2, h3 { font-family: "Merriweather", Georgia, serif; line-height: 1.2; color: var(--ink); }
 
-  header.hero {
-    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
-    color: #fff; padding: 56px 0 44px;
-  }
-  .crumb { font-size: 14px; opacity: .85; margin-bottom: 18px; }
-  .crumb a { color: #fff; }
-  h1 {
-    font-family: "Source Serif 4", Georgia, serif; font-weight: 600;
-    font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 14px;
-  }
-  .lede { font-size: 19px; max-width: 680px; margin: 0; opacity: .95; }
+  /* Header: navy band, like the project cards on the homepage */
+  header.hero { background: var(--ink); color: #fff; padding: 52px 0 56px; }
+  .crumb { font-size: .9rem; font-weight: 700; margin-bottom: 22px; color: #c9d3de; }
+  .crumb a { color: #fff; text-decoration: none; }
+  .crumb a:hover { text-decoration: underline; }
+  h1 { color: #fff; font-weight: 900; font-size: clamp(30px, 5vw, 44px); margin: 0 0 16px; }
+  .lede { font-size: 1.1rem; max-width: 700px; margin: 0; color: #dfe5ec; }
   .tags { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .tag { background: rgba(255,255,255,.18); border-radius: 999px; padding: 4px 13px; font-size: 13px; font-weight: 500; }
-  .links { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { background: #fff; color: var(--blue-deep); text-decoration: none; font-weight: 600;
-         font-size: 15px; padding: 9px 18px; border-radius: 8px; }
-  .btn.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+  .tag { border: 2px solid #7fb3b5; color: #e6f2f2; border-radius: 999px; padding: 3px 13px; font-size: .78rem;
+         font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .links { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 11px 22px; border-radius: 999px; font-weight: 700; font-size: .95rem; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-dark); }
+  .btn.light { border: 2px solid #fff; color: #fff; }
+  .btn.light:hover { background: #fff; color: var(--ink); }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: -26px 0 8px; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
-          box-shadow: 0 2px 8px rgba(0,0,0,.04); }
-  .stat b { display: block; font-size: 26px; color: var(--blue-deep); line-height: 1.2; }
-  .stat span { font-size: 13px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: -28px 0 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .stat b { display: block; font-family: "Merriweather", Georgia, serif; font-size: 1.55rem; color: var(--accent); line-height: 1.25; }
+  .stat span { font-size: .85rem; color: var(--muted); font-weight: 600; }
 
-  section { padding: 34px 0 6px; }
-  h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 27px; margin: 0 0 12px; }
-  h3 { font-size: 18px; margin: 28px 0 6px; }
+  section { padding: 36px 0 6px; }
+  h2 { font-size: 1.65rem; margin: 0 0 14px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 8px; }
   p { margin: 0 0 14px; }
 
   .findings { counter-reset: f; list-style: none; padding: 0; margin: 0; }
-  .findings li { counter-increment: f; position: relative; padding: 14px 18px 14px 58px; margin-bottom: 10px;
-                 background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
-  .findings li::before { content: counter(f); position: absolute; left: 18px; top: 14px; width: 26px; height: 26px;
-                         border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px;
+  .findings li { counter-increment: f; position: relative; padding: 14px 18px 14px 60px; margin-bottom: 10px;
+                 background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .findings li::before { content: counter(f); position: absolute; left: 18px; top: 14px; width: 28px; height: 28px;
+                         border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: .85rem;
                          display: grid; place-items: center; }
 
-  figure { margin: 20px 0 26px; background: var(--card); border: 1px solid var(--line);
-           border-radius: 12px; padding: 14px; }
+  figure { margin: 20px 0 26px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
   figure img { width: 100%; height: auto; display: block; }
-  figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+  figcaption { font-size: .88rem; color: var(--muted); margin-top: 10px; }
 
-  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card);
-          border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 10px 0 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; background: var(--card);
+          border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 10px 0 20px; }
   th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
-  th { background: #EEF6FA; font-weight: 600; }
+  th { background: var(--sea-soft); color: var(--sea); font-weight: 800; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
-  .callout { border-left: 4px solid var(--coral); background: #FFF6F3; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; }
-  .callout b { color: #B4472C; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 0 12px 12px 0; margin: 18px 0; }
+  .callout b { color: var(--accent); }
   /* The Tableau dashboards are a fixed 1200 px wide, wider than the text column,
      so this wrapper breaks out of the column and scrolls sideways on mid-size screens. */
   .viz-wrap { width: min(1200px, calc(100vw - 24px)); position: relative; left: 50%; transform: translateX(-50%);
-              overflow-x: auto; margin: 18px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
-  .viz-note { font-size: 14px; color: var(--muted); }
-  code { background: #EDF1F3; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+              overflow-x: auto; margin: 18px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .viz-note { font-size: .88rem; color: var(--muted); }
+  code { background: var(--sea-soft); color: var(--sea); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
 
-  footer { margin-top: 40px; padding: 28px 0 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  footer { margin-top: 40px; padding: 28px 0 44px; border-top: 1px solid var(--line); font-size: .9rem; color: var(--muted); }
 
   @media (max-width: 640px) {
     body { font-size: 16px; }
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .findings li { padding-left: 52px; }
-    th, td { padding: 8px; font-size: 14px; }
+    .findings li { padding-left: 54px; }
+    th, td { padding: 8px; font-size: .85rem; }
   }
 </style>
 </head>
@@ -97,14 +96,14 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="crumb"><a href="/">Jen McDaniel</a> · Portfolio · Project</div>
+    <div class="crumb"><a href="/">&larr; Jen McDaniel</a> · Portfolio · Project</div>
     <h1>Where Can Team USA Win More Olympic Medals?</h1>
     <p class="lede">A case study framed as a brief from the US Olympic Committee. The USA already tops the medal table. Using 120 years of Olympic results, with a focus on the professional era (1988–2016), this analysis finds where the next medals are, and where they are not.</p>
     <div class="tags"><span class="tag">Python · pandas</span><span class="tag">SQL (MySQL)</span><span class="tag">Data cleaning</span><span class="tag">Tableau</span></div>
     <div class="links">
-      <a class="btn" href="https://github.com/jenmcdaniel/olympics-eda">View code on GitHub</a>
-      <a class="btn ghost" href="#dashboards">Explore the dashboards</a>
-      <a class="btn ghost" href="https://github.com/jenmcdaniel/olympics-eda/blob/main/notebooks/olympics_eda.ipynb">Open the notebook</a>
+      <a class="btn primary" href="https://github.com/jenmcdaniel/olympics-eda">View code on GitHub</a>
+      <a class="btn light" href="#dashboards">Explore the dashboards</a>
+      <a class="btn light" href="https://github.com/jenmcdaniel/olympics-eda/blob/main/notebooks/olympics_eda.ipynb">Open the notebook</a>
     </div>
   </div>
 </header>
