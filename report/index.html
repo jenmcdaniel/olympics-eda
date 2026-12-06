@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Can Team USA Win More Olympic Medals? — Jen McDaniel</title>
+<meta name="description" content="Where Team USA could focus to win more Olympic medals: an analysis of 271,116 athlete entries (1896–2016) with Python and SQL, by Jen McDaniel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #0096C7;       /* tropical-water blue */
+    --blue-deep: #0077B6;
+    --ink: #1F2933;
+    --muted: #5B6770;
+    --line: #E3E7EA;
+    --bg: #F6F8F9;          /* very light gray */
+    --card: #FFFFFF;
+    --coral: #E76F51;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--blue-deep); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 22px; }
+
+  header.hero {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
+    color: #fff; padding: 56px 0 44px;
+  }
+  .crumb { font-size: 14px; opacity: .85; margin-bottom: 18px; }
+  .crumb a { color: #fff; }
+  h1 {
+    font-family: "Source Serif 4", Georgia, serif; font-weight: 600;
+    font-size: clamp(30px, 5vw, 44px); line-height: 1.15; margin: 0 0 14px;
+  }
+  .lede { font-size: 19px; max-width: 680px; margin: 0; opacity: .95; }
+  .tags { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { background: rgba(255,255,255,.18); border-radius: 999px; padding: 4px 13px; font-size: 13px; font-weight: 500; }
+  .links { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { background: #fff; color: var(--blue-deep); text-decoration: none; font-weight: 600;
+         font-size: 15px; padding: 9px 18px; border-radius: 8px; }
+  .btn.ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.7); }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: -26px 0 8px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+          box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+  .stat b { display: block; font-size: 26px; color: var(--blue-deep); line-height: 1.2; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  section { padding: 34px 0 6px; }
+  h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: 27px; margin: 0 0 12px; }
+  h3 { font-size: 18px; margin: 28px 0 6px; }
+  p { margin: 0 0 14px; }
+
+  .findings { counter-reset: f; list-style: none; padding: 0; margin: 0; }
+  .findings li { counter-increment: f; position: relative; padding: 14px 18px 14px 58px; margin-bottom: 10px;
+                 background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .findings li::before { content: counter(f); position: absolute; left: 18px; top: 14px; width: 26px; height: 26px;
+                         border-radius: 50%; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px;
+                         display: grid; place-items: center; }
+
+  figure { margin: 20px 0 26px; background: var(--card); border: 1px solid var(--line);
+           border-radius: 12px; padding: 14px; }
+  figure img { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 10px 0 20px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #EEF6FA; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .callout { border-left: 4px solid var(--coral); background: #FFF6F3; padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 18px 0; }
+  .callout b { color: #B4472C; }
+  /* The Tableau dashboards are a fixed 1200 px wide, wider than the text column,
+     so this wrapper breaks out of the column and scrolls sideways on mid-size screens. */
+  .viz-wrap { width: min(1200px, calc(100vw - 24px)); position: relative; left: 50%; transform: translateX(-50%);
+              overflow-x: auto; margin: 18px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .viz-note { font-size: 14px; color: var(--muted); }
+  code { background: #EDF1F3; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+
+  footer { margin-top: 40px; padding: 28px 0 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .findings li { padding-left: 52px; }
+    th, td { padding: 8px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="crumb"><a href="/">Jen McDaniel</a> · Portfolio · Project</div>
+    <h1>Where Can Team USA Win More Olympic Medals?</h1>
+    <p class="lede">A case study framed as a brief from the US Olympic Committee. The USA already tops the medal table. Using 120 years of Olympic results, with a focus on the professional era (1988–2016), this analysis finds where the next medals are, and where they are not.</p>
+    <div class="tags"><span class="tag">Python · pandas</span><span class="tag">SQL (MySQL)</span><span class="tag">Data cleaning</span><span class="tag">Tableau</span></div>
+    <div class="links">
+      <a class="btn" href="https://github.com/jenmcdaniel/olympics-eda">View code on GitHub</a>
+      <a class="btn ghost" href="#dashboards">Explore the dashboards</a>
+      <a class="btn ghost" href="https://github.com/jenmcdaniel/olympics-eda/blob/main/notebooks/olympics_eda.ipynb">Open the notebook</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><b>271,116</b><span>athlete entries</span></div>
+    <div class="stat"><b>135,571</b><span>unique athletes</span></div>
+    <div class="stat"><b>51</b><span>Games, 1896–2016</span></div>
+    <div class="stat"><b>230</b><span>national teams (NOCs)</span></div>
+  </div>
+
+  <section>
+    <h2>The short answer</h2>
+    <ol class="findings">
+      <li><b>Winter: Nordic skiing is the biggest gap.</b> Cross Country Skiing, Biathlon, Ski Jumping and Nordic Combined award a third of all Winter medals, about 70 per Games. From 1988 to 2016 the USA won <b>4 of 564</b>, and all four came at a single Games (Nordic Combined, Vancouver 2010). Matching its usual Winter share would add about 6 medals per Games, roughly a 20% lift.</li>
+      <li><b>Summer: rebuild Wrestling, Boxing and Sailing.</b> These were reliable American programs that lost about 10 medals per Games between 1988–2000 and 2004–2016.</li>
+      <li><b>Summer: target the big pools the USA barely touches.</b> Judo, Canoeing and Weightlifting award about 150 medals per Games. The USA wins about 2.</li>
+      <li><b>Send more athletes where they convert.</b> At equal cost per athlete, Gymnastics and Swimming return the most medals per athlete sent (0.8 and 0.7), then Short Track, Snowboarding and Alpine Skiing. Counting cost per team instead of per athlete reshuffles this list (see the sensitivity test).</li>
+      <li><b>Protect what is rising.</b> Gymnastics, Swimming, Snowboarding, Alpine and Freestyle Skiing, Fencing and Cycling gained the most.</li>
+      <li><b>Use home advantage.</b> 14 of 16 host nations won a bigger share of medals at home, typically about 1.5×. The USA hosts Los Angeles 2028 and Salt Lake City 2034.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Winter: it's Nordic skiing, not skiing in general</h2>
+    <p>The USA's Winter results improved sharply in this period, from 6.2% of Winter medals (1988–1998) to 11.9% (2002–2014), starting with the home Games in Salt Lake City. Split by discipline, though, skiing turns out to be two different stories.</p>
+    <figure>
+      <img src="img/11_usa_skiing.png" alt="Bar chart of USA share of medals by skiing discipline: Snowboarding 26.7%, Freestyle 20.6%, Alpine 10.0%, Nordic Combined 6.7%, and 0% in Ski Jumping, Biathlon and Cross Country Skiing.">
+      <figcaption>USA share of medals in each skiing discipline, 1988–2016 Winter Games, with medals awarded per Games. Orange = Nordic disciplines; gray = other skiing and snowboarding.</figcaption>
+    </figure>
+    <table>
+      <tr><th>Discipline group</th><th class="num">Medals awarded</th><th class="num">USA medals</th><th class="num">USA share</th></tr>
+      <tr><td>Nordic (Cross Country, Biathlon, Ski Jumping, Nordic Combined)</td><td class="num">564</td><td class="num">4</td><td class="num">0.7%</td></tr>
+      <tr><td>Alpine, Freestyle &amp; Snowboarding</td><td class="num">433</td><td class="num">69</td><td class="num">15.9%</td></tr>
+    </table>
+    <p>The USA entered almost every Nordic event and still left with nothing in Cross Country, Biathlon or Ski Jumping. Its four Nordic medals all came from Nordic Combined at Vancouver 2010 (one gold, three silvers), a one-time breakthrough rather than a lasting program. Norway led those events, followed by Germany and Russia. Because Nordic skiing awards so many medals (Cross Country alone has more than Alpine), even a modest share would move the USA's Winter total more than any other single change.</p>
+  </section>
+
+  <section>
+    <h2>Summer: rebuild, then expand</h2>
+    <p>"Par" below is the USA's usual share of medals: 11.6% in Summer and 9.7% in Winter. Sports under the dashed line are where the USA wins less than it normally does. The bigger the bubble, the more medals are at stake.</p>
+    <figure>
+      <img src="img/10_usa_opportunity_map.png" alt="Two scatter plots of sports by medals available per Games against USA share of medals. Wrestling, Judo, Boxing, Canoeing and Weightlifting sit far below the USA par line in Summer; Biathlon and Cross Country Skiing sit at zero in Winter.">
+      <figcaption>Medal pool size vs USA share, 2004–2016. Bottom-right = large pools where the USA under-wins.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/09_usa_momentum.png" alt="Diverging bar chart of the change in USA medals per Games between 1988–2000 and 2004–2016. Gymnastics, Swimming and Snowboarding rose most; Sailing, Boxing and Wrestling fell.">
+      <figcaption>Change in USA medals per Games, before vs since 2004, for sports that changed by 1.5 or more medals per Games. Gains in blue, losses in coral.</figcaption>
+    </figure>
+    <table>
+      <tr><th>Focus</th><th>Sport</th><th class="num">USA medals / Games</th><th>Current leader</th></tr>
+      <tr><td>Rebuild</td><td>Wrestling</td><td class="num">7.2 → 4.0</td><td>Russia</td></tr>
+      <tr><td>Rebuild</td><td>Boxing</td><td class="num">5.2 → 2.0</td><td>Cuba</td></tr>
+      <tr><td>Rebuild</td><td>Sailing</td><td class="num">5.0 → 1.2</td><td>Great Britain</td></tr>
+      <tr><td>Expand</td><td>Judo (56 medals / Games)</td><td class="num">1.5</td><td>Japan</td></tr>
+      <tr><td>Expand</td><td>Canoeing (48 / Games)</td><td class="num">0.2</td><td>Germany</td></tr>
+      <tr><td>Expand</td><td>Weightlifting (45 / Games)</td><td class="num">0.2</td><td>China</td></tr>
+      <tr><td>Expand</td><td>Rowing (42 / Games)</td><td class="num">2.5</td><td>Great Britain</td></tr>
+    </table>
+    <p>The rebuild sports are the quicker win, because the coaching and pipelines already exist. The expand sports are long-term bets: reaching the USA's usual share there is worth up to about 19 medals per Summer Games. One structural edge helps throughout: the USA wins a bigger share of women's events than men's (13.0% vs 10.6% in Summer), and women's events are still being added.</p>
+    <div class="callout"><b>Limits:</b> this uses results only. With no funding, participation or cost data, it shows where the gaps are, not what closing them would cost. The data ends in 2016, and later doping reallocations are not reflected.</div>
+  </section>
+
+  <section>
+    <h2>Where should the extra athletes go?</h2>
+    <p>The brief asks where the USA should send more athletes, assuming each one costs the same, and how sensitive that answer is to the assumption. Under equal cost per athlete, the return is <b>medals per athlete sent</b> (2004–2016, sports where the USA sent at least 20 athletes).</p>
+    <figure>
+      <img src="img/16_allocation_sensitivity.png" alt="Line chart tracking the rank of the top 10 sports under five scenarios. Rankings hold under a longer history or gold weighting but reshuffle sharply when cost is per event entry.">
+      <figcaption>Rank of the base top-10 sports under four alternative assumptions. Lines that stay near the top are robust recommendations.</figcaption>
+    </figure>
+    <table>
+      <tr><th>Scenario</th><th class="num">Base top 10 still in top 10</th></tr>
+      <tr><td>Use the full 1988–2016 history</td><td class="num">7 of 10</td></tr>
+      <tr><td>Weight golds 3, silvers 2, bronzes 1</td><td class="num">9 of 10</td></tr>
+      <tr><td>Cost per <b>event entry</b> (a 12-player team counts once)</td><td class="num">4 of 10</td></tr>
+      <tr><td>Value every athlete on the podium</td><td class="num">3 of 10</td></tr>
+    </table>
+    <p><b>The answer is robust to the time window and to how medals are valued, but not to how cost is counted.</b> If a team costs the same as one entry, team sports jump: Basketball goes from 0.08 to 1.0 medals per unit of cost. Before acting, the USOC should check whether its real costs scale with athletes (travel, housing) or with programs (coaching, development).</p>
+    <p>Sending <i>more</i> athletes pays where the USA already converts well, such as Wrestling, Athletics, Fencing and Beach Volleyball, as long as qualifying quotas leave room for more entries (this data has no quota information). Where the USA converts at or near zero (Nordic skiing, Canoeing, Weightlifting), extra entries alone won't help. The money has to go into <b>development</b>.</p>
+  </section>
+
+  <section>
+    <h2>Who the USA is up against</h2>
+    <figure>
+      <img src="img/12_usa_vs_rivals.png" alt="Two line charts of medals per Games for the USA and its five closest rivals, Summer and Winter, 1988–2016.">
+      <figcaption>Medals per Games, 1988–2016. Soviet-era and German teams are grouped with their successor nations so the rivalries can be followed across the period.</figcaption>
+    </figure>
+    <p><b>Summer:</b> the USA has ranked first at every Summer Games since 1996. Its main rival was the Soviet Union/Russia until China moved ahead in 2008 and stayed second. <b>Winter</b> is more crowded: Germany, Russia, Norway, Canada and Austria are all close, and the USA rose from 7th in 1988 to 1st in 2010.</p>
+    <p><b>How the rivals win:</b></p>
+    <ul>
+      <li><b>Russia's</b> Athletics medals come mostly from women (74% of its Athletics medalists, vs 43% for the USA), and it outwins the USA in Wrestling, 88 medals to 45.</li>
+      <li><b>China's</b> strengths are Diving, Table Tennis and Weightlifting. Its divers are younger (20.5 vs 24.9) and smaller than US divers. China also leads 5 of the sports where the USA trails.</li>
+      <li><b>Germany</b> dominates Canoeing (69 medals to the USA's 7) and, in Winter, Speed Skating, Biathlon and Luge.</li>
+      <li><b>Norway</b> and Russia build their Winter success on Nordic skiing. Norway's cross-country medalists average 28 years old, a sign that endurance peaks late and a US program would take years to build.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Geography: Europe's share is shrinking</h2>
+    <figure>
+      <img src="img/13_continent_share.png" alt="Stacked area chart of the share of Summer medals by continent from 1896 to 2016. Europe's share falls from about two-thirds to under half since 1988 as Asia's grows.">
+      <figcaption>Share of Summer medals by continent, 1896–2016 (Art Competitions excluded). Continents follow the Olympic movement's own continental associations.</figcaption>
+    </figure>
+    <p>Europe won about two-thirds of Summer medals as recently as 1988, and under half by 2016. Most of that share went to <b>Asia</b>, which doubled from 11% to 22%, led by China. North America has held steady at about 15–20%. Each continent has a distinct specialty:</p>
+    <table>
+      <tr><th>Continent</th><th class="num">Share of medals, 1988–2016</th><th>Most specialized in</th></tr>
+      <tr><td>Europe</td><td class="num">56.7%</td><td>Biathlon, Cross Country Skiing, Rhythmic Gymnastics</td></tr>
+      <tr><td>North America</td><td class="num">17.6%</td><td>Ice Hockey, Freestyle Skiing, Curling</td></tr>
+      <tr><td>Asia</td><td class="num">16.3%</td><td>Badminton, Table Tennis, Archery</td></tr>
+      <tr><td>Oceania</td><td class="num">4.4%</td><td>Sailing, Rowing, Cycling</td></tr>
+      <tr><td>Africa</td><td class="num">3.0%</td><td>Athletics, Boxing</td></tr>
+      <tr><td>South America</td><td class="num">1.9%</td><td>Beach Volleyball, Football, Volleyball</td></tr>
+    </table>
+    <p><i>"Most specialized in" means the sports where a continent wins the largest multiple of its usual share. Africa wins 5.8× its usual share in Athletics, for example.</i></p>
+  </section>
+
+  <section>
+    <h2>Do bodies win medals?</h2>
+    <p>Pooled across all sports, medalists are 2.4 cm taller than everyone else. That's misleading, because medal-rich sports like rowing and basketball have tall athletes. The fair test compares medalists with the athletes they actually competed against, within each sport and sex.</p>
+    <figure>
+      <img src="img/14_height_vs_medals.png" alt="Bar chart of height difference between medalists and non-medalists by sport. Medalists are taller in swimming, rhythmic gymnastics and hockey, and shorter in gymnastics, diving and short track.">
+      <figcaption>Height difference between medalists and non-medalists within each sport and sex, 1988–2016. Bars show standard deviations; labels show centimeters.</figcaption>
+    </figure>
+    <p>Medalists are taller in about three-quarters of sport-and-sex groups, but the edge is usually small. The clearest advantage is in swimming (3–4 cm). In artistic gymnastics, diving and short track, being <i>shorter</i> helps. Age matters in skill sports: medalists are older than the field in alpine skiing, figure skating, luge and curling. <b>Body type is a sport-specific filter, not a general predictor.</b></p>
+    <p><b>Outliers worth a second look:</b> show jumper Ian Millar won silver at 61. A 56-year-old, 158 cm Romanian rowing medalist is almost certainly a coxswain. Gymnast Oksana Chusovitina medaled at 33 and swimmer Dara Torres at 41. And one synchronized swimmer is recorded at 104 kg, almost certainly a data-entry error, which shows outlier checks catch data problems as well as stories.</p>
+  </section>
+
+  <section>
+    <h2>Women's events drove the growth</h2>
+    <figure>
+      <img src="img/15_medals_by_sex.png" alt="Left: stacked bars of Summer medals by men's, women's and mixed events, 1988–2016. Right: women's events' share of USA medals rising above 50% in 2012 and 2016, ahead of the all-nations line.">
+      <figcaption>Summer medals by event category (left), and women's events' share of medals, USA vs all nations (right).</figcaption>
+    </figure>
+    <p>Summer medals grew by about a third between 1988 and 2016 (739 → 973). <b>Women's events account for 89% of that growth.</b> Men's medals barely moved. The USA gained the most: women's events went from 31% of US Summer medals in 1988 to more than half in 2012 and 2016, well above the all-nations share of 43–44%. That pattern is often linked to Title IX and US college sport, though this data can't test the cause.</p>
+  </section>
+
+  <section>
+    <h2>A first prediction model</h2>
+    <p>A logistic regression estimates each athlete's chance of medaling from sport, sex, age, height, weight, home Games, and their nation's medal share at the <i>previous</i> Games, overall and in that sport. It was trained on 1992–2014 and tested on Rio 2016, which it never saw.</p>
+    <figure>
+      <img src="img/17_model_usa_2016.png" alt="Bar chart of USA athlete medals above or below the model's expectation in 2016 by sport. Swimming, volleyball and gymnastics beat expectations; football and field hockey fell short.">
+      <figcaption>Rio 2016: actual minus expected USA athlete medals, by sport.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Accuracy:</b> AUC 0.76 on 2016 (0.5 is a coin flip).</li>
+      <li><b>Strongest predictor:</b> a nation's past success <i>in that sport</i> (1.9× the odds per standard deviation). Once the sport is known, height, weight and age each add only about 10%. <b>Medals follow programs more than bodies.</b></li>
+      <li><b>The USA beat its expectation:</b> 264 athletes on the podium vs about 205 expected, led by Swimming, Volleyball and Gymnastics.</li>
+    </ul>
+    <p><i>Next version: add pre-Games world rankings and test on Tokyo 2020 and Paris 2024.</i></p>
+  </section>
+
+  <section>
+    <h2>The data</h2>
+    <p>Three public Kaggle files, joined on National Olympic Committee (NOC) code and on Games year + season:</p>
+    <table>
+      <tr><th>File</th><th>What it holds</th><th class="num">Rows</th></tr>
+      <tr><td><a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">athlete_events.csv</a></td><td>One row per athlete per event: age, height, weight, team, sport, medal</td><td class="num">271,116</td></tr>
+      <tr><td>noc_regions.csv</td><td>NOC code → country / region lookup</td><td class="num">230</td></tr>
+      <tr><td><a href="https://www.kaggle.com/datasets/piterfm/olympic-games-medals-19862018">olympic_hosts.csv</a></td><td>Host country and dates for each Games</td><td class="num">53</td></tr>
+    </table>
+    <p><b>Why this dataset.</b> When this project began, few public Olympic datasets went past 2016, and the ones that reached 2020 were far less complete. This one has every athlete entry with its NOC code and the full event listing, which the sport-by-sport and nation-by-nation comparisons depend on.</p>
+    <p><b>Approach.</b> Data quality checks and cleaning in Python (pandas). Reference-data fixes, joins and the analytical queries in SQL (CTEs and window functions). The medal analysis covers <b>1988–2016</b>. 1988 is when professional athletes were first allowed to compete (each sport's federation sets its own rules), so results from then on compare like with like. It is also the first Games after the 1980 and 1984 boycotts.</p>
+  </section>
+
+  <section>
+    <h2>Supporting analysis</h2>
+    <h3>Can the early data be trusted?</h3>
+    <p>The first question was not about athletes at all. It was about the gaps. Height and weight are missing for about 22% of all entries, but the gaps are not spread evenly.</p>
+    <figure>
+      <img src="img/01_data_coverage.png" alt="Line chart: share of entries with recorded age, height and weight by decade. Height and weight stay under 40% until the 1950s, then jump above 85% from 1960.">
+      <figcaption>Age is almost always recorded. Height and weight are recorded for fewer than 20% of athletes before 1950.</figcaption>
+    </figure>
+    <div class="callout"><b>Decision:</b> no imputation. Filling the early gaps with averages would mean most pre-1960 data points are estimates borrowed from other decades, which manufactures a trend. Every average below uses only recorded values, and years with fewer than 30 measurements are hidden.</div>
+  </section>
+
+  <section>
+    <h2>Athletes are taller, heavier and older</h2>
+    <figure>
+      <img src="img/02_athlete_trends.png" alt="Three line charts of average age, height and weight by year for men and women, 1896–2016.">
+      <figcaption>Average age, height and weight by Games year. The zigzag after 1994 comes from Summer and Winter Games alternating; Winter athletes are 1–2 cm shorter on average.</figcaption>
+    </figure>
+    <table>
+      <tr><th>Measure</th><th>Group</th><th class="num">1960</th><th class="num">2016</th><th class="num">Change</th></tr>
+      <tr><td>Height (cm)</td><td>Men</td><td class="num">175.4</td><td class="num">181.5</td><td class="num">+6.1</td></tr>
+      <tr><td>Height (cm)</td><td>Women</td><td class="num">163.1</td><td class="num">169.4</td><td class="num">+6.3</td></tr>
+      <tr><td>Weight (kg)</td><td>Men</td><td class="num">72.0</td><td class="num">78.6</td><td class="num">+6.6</td></tr>
+      <tr><td>Weight (kg)</td><td>Women</td><td class="num">57.5</td><td class="num">61.9</td><td class="num">+4.4</td></tr>
+      <tr><td>Age</td><td>Men</td><td class="num">25.9</td><td class="num">26.7</td><td class="num">+0.8</td></tr>
+      <tr><td>Age</td><td>Women</td><td class="num">21.9</td><td class="num">25.6</td><td class="num">+3.7</td></tr>
+    </table>
+    <p>Women's average age bottomed out at 20.7 in 1972, the era of teenage gymnasts and swimmers, and has risen steadily since. The jump fits the move to professional athletes and longer careers.</p>
+
+    <h3>The first women Olympians were not young</h3>
+    <figure>
+      <img src="img/03_early_women_ages.png" alt="Strip and box plot of ages of women competitors at each Games from 1900 to 1912.">
+      <figcaption>Ages of women competitors, 1900–1912. In 1904 the only women were six archers, with a median age of 55. By 1912, swimming had arrived and the median age dropped to 20.</figcaption>
+    </figure>
+
+    <h3>Body size, at a glance</h3>
+    <figure>
+      <img src="img/04_height_weight.png" alt="Histograms of height and weight by sex, and a hexbin plot of height versus weight.">
+      <figcaption>99,587 athletes with both measurements. Height and weight are strongly correlated (r = 0.78).</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>The modern program, 1988–2016</h2>
+    <figure>
+      <img src="img/05_events_by_sport.png" alt="Stacked horizontal bar chart of the 20 sports with the most distinct events, split into men's, women's and mixed.">
+      <figcaption>Athletics (49 events), Swimming (34) and Wrestling and Cycling (26 each) have the most medal events. Wrestling and Boxing remain the most male-weighted.</figcaption>
+    </figure>
+    <figure>
+      <img src="img/06_women_share.png" alt="Line chart of women's share of athletes and of events at each Games, 1988–2016.">
+      <figcaption>Women's share of athletes rose from 26% (Seoul 1988) to 45% (Rio 2016), tracking the growth in women's events.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>The overall medal table</h2>
+    <p>The raw data has one row per athlete, so a basketball gold appears 12 times. Medal tables here count medals the way official tables do: <b>one per nation per event</b> in team events, and <b>one per athlete</b> in individual events, so a tie counts twice (Ervin and Hall's shared 50 m freestyle gold in 2000 is two USA golds). That turns 18,626 athlete medal rows into 8,869 medals.</p>
+    <figure>
+      <img src="img/07_medal_table.png" alt="Stacked bar chart of gold, silver and bronze medals for the top 20 nations, 1988–2016.">
+      <figcaption>Top 20 nations by total medals, 1988–2016, Summer and Winter combined. The USA (998) leads Russia (576), Germany (572) and China (564).</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Does hosting pay off?</h2>
+    <p>Medal counts grow as events are added, so this compares <b>share</b> of all medals: each host's share at its home Games against its average share at the other Games of the same season, 1988–2016.</p>
+    <figure>
+      <img src="img/08_host_effect.png" alt="Dumbbell chart comparing each host nation's medal share at its home Games versus its average share elsewhere.">
+      <figcaption>Blue = share at home; grey = average share elsewhere. Only Calgary 1988 (Canada) and Turin 2006 (Italy) fell short of their usual share.</figcaption>
+    </figure>
+    <p>The USA's own record fits the pattern: Salt Lake City 2002 lifted it from 8.3% to 14.5% of Winter medals. The biggest lifts came from Greece at Athens 2004 (3.0× its usual share) and Japan at Nagano 1998 (2.5×).</p>
+    <p><i>Caveats:</i> the comparison window is short, and some nations were improving throughout (Great Britain before London 2012). Later doping disqualifications, notably from Sochi 2014, are not reflected in this dataset. This is a strong pattern, not a measured cause.</p>
+  </section>
+
+  <section id="dashboards">
+    <h2>Interactive dashboards</h2>
+    <p>Three Tableau dashboards follow the same story: <b>Next Medals</b> (where the gaps are), <b>Medal Power</b> (who the USA is up against) and <b>Athlete Allocation</b> (where to send more athletes, with a switch for the cost assumption). Use the tabs to move between them.</p>
+    <div class="viz-wrap">
+      <div class='tableauPlaceholder' id='viz1796561199323' style='position: relative'><noscript><a href='#'><img alt='Tableau dashboard: Where Can Team USA Win More Olympic Medals?' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Wh&#47;WhereCanTeamUSAWinMoreOlympicMedals&#47;NextMedals&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz' style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='WhereCanTeamUSAWinMoreOlympicMedals&#47;NextMedals' /><param name='tabs' value='yes' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Wh&#47;WhereCanTeamUSAWinMoreOlympicMedals&#47;NextMedals&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>
+      <script type='text/javascript'>
+        var divElement = document.getElementById('viz1796561199323');
+        var vizElement = divElement.getElementsByTagName('object')[0];
+        if (divElement.offsetWidth > 500) { vizElement.style.width = '1200px'; vizElement.style.height = '1150px'; }
+        else { vizElement.style.width = '100%'; vizElement.style.height = '1250px'; }   /* phones get Tableau's phone layout */
+        var scriptElement = document.createElement('script');
+        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+      </script>
+    </div>
+    <p class="viz-note">Dashboards not loading? <a href="https://public.tableau.com/views/WhereCanTeamUSAWinMoreOlympicMedals/NextMedals">Open them on Tableau Public</a>.</p>
+  </section>
+
+  <section>
+    <h2>Behind the analysis</h2>
+    <p>This is a revised version of my data analytics capstone. Going back through it turned up problems worth fixing, and fixing them is part of the work:</p>
+    <ul>
+      <li><b>A hidden character broke a medal filter.</b> A CSV round trip through MySQL left a <code>\r</code> on every Medal value, so <code>'None\r'</code> never matched <code>'None'</code> and one table counted every athlete entry as a medal. That bug had credited the USA with 326 Cross Country Skiing "medals." The real number is zero, which turned out to be the most important finding. The SQL load now strips line-ending characters.</li>
+      <li><b>An ambiguous join.</b> Matching host countries by name hit several NOCs ("China" matches both CHN and Hong Kong), and MySQL quietly picks one. An explicit host-country lookup table replaced it.</li>
+      <li><b>Imputation that invented a trend.</b> The first version filled missing measurements with averages from up to 40 years later. This version uses recorded values only and shows sample sizes.</li>
+      <li><b>Portable code.</b> Hard-coded <code>C:\</code> paths were replaced with project-relative paths, so the project runs on any machine straight from the raw files.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Data: rgriffin, <i>120 years of Olympic history</i>; Petro, <i>Olympic Summer &amp; Winter Games, 1896–2022</i> (Kaggle). Analysis and charts by Jen McDaniel, 2026.</p>
+    <p><a href="/">← Back to portfolio</a></p>
+  </footer>
+</main>
+</body>
+</html>

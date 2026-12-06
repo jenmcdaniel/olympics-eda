@@ -1,0 +1,228 @@
+Year,Season,Continent,Medals
+1896,Summer,Europe,101
+1896,Summer,North America,20
+1896,Summer,Oceania,3
+1900,Summer,Asia,2
+1900,Summer,Europe,378
+1900,Summer,North America,63
+1900,Summer,Oceania,7
+1900,Summer,South America,1
+1904,Summer,Europe,35
+1904,Summer,North America,279
+1904,Summer,Oceania,4
+1906,Summer,Europe,202
+1906,Summer,North America,26
+1906,Summer,Oceania,3
+1908,Summer,Africa,2
+1908,Summer,Europe,252
+1908,Summer,North America,63
+1908,Summer,Oceania,5
+1912,Summer,Africa,6
+1912,Summer,Europe,227
+1912,Summer,North America,71
+1912,Summer,Oceania,7
+1920,Summer,Africa,10
+1920,Summer,Asia,2
+1920,Summer,Europe,312
+1920,Summer,North America,104
+1920,Summer,Oceania,4
+1920,Summer,South America,3
+1924,Summer,Africa,3
+1924,Summer,Asia,1
+1924,Summer,Europe,256
+1924,Summer,North America,104
+1924,Summer,Oceania,7
+1924,Summer,South America,7
+1924,Winter,Asia,8
+1924,Winter,Europe,56
+1924,Winter,North America,5
+1924,Winter,Oceania,1
+1928,Summer,Africa,7
+1928,Summer,Asia,7
+1928,Summer,Europe,227
+1928,Summer,North America,72
+1928,Summer,Oceania,5
+1928,Summer,South America,9
+1928,Winter,Europe,34
+1928,Winter,North America,7
+1932,Summer,Africa,5
+1932,Summer,Asia,22
+1932,Summer,Europe,189
+1932,Summer,North America,120
+1932,Summer,Oceania,6
+1932,Summer,South America,5
+1932,Winter,Europe,23
+1932,Winter,North America,19
+1936,Summer,Africa,6
+1936,Summer,Asia,20
+1936,Summer,Europe,287
+1936,Summer,North America,68
+1936,Summer,Oceania,2
+1936,Summer,South America,7
+1936,Winter,Europe,46
+1936,Winter,North America,5
+1948,Summer,Africa,9
+1948,Summer,Asia,5
+1948,Summer,Europe,271
+1948,Summer,North America,100
+1948,Summer,Oceania,13
+1948,Summer,South America,11
+1948,Winter,Europe,56
+1948,Winter,North America,12
+1952,Summer,Africa,11
+1952,Summer,Asia,22
+1952,Summer,Europe,312
+1952,Summer,North America,87
+1952,Summer,Oceania,14
+1952,Summer,South America,13
+1952,Winter,Europe,54
+1952,Winter,North America,13
+1956,Summer,Africa,4
+1956,Summer,Asia,28
+1956,Summer,Europe,309
+1956,Summer,North America,83
+1956,Summer,Oceania,37
+1956,Summer,South America,8
+1956,Winter,Asia,1
+1956,Winter,Europe,61
+1956,Winter,North America,10
+1960,Summer,Africa,8
+1960,Summer,Asia,28
+1960,Summer,Europe,320
+1960,Summer,North America,75
+1960,Summer,Oceania,25
+1960,Summer,South America,5
+1960,Winter,Europe,67
+1960,Winter,North America,14
+1964,Summer,Africa,6
+1964,Summer,Asia,37
+1964,Summer,Europe,335
+1964,Summer,North America,100
+1964,Summer,Oceania,23
+1964,Summer,South America,3
+1964,Winter,Asia,1
+1964,Winter,Europe,93
+1964,Winter,North America,10
+1968,Summer,Africa,16
+1968,Summer,Asia,39
+1968,Summer,Europe,320
+1968,Summer,North America,126
+1968,Summer,Oceania,20
+1968,Summer,South America,6
+1968,Winter,Europe,96
+1968,Winter,North America,10
+1972,Summer,Africa,17
+1972,Summer,Asia,42
+1972,Summer,Europe,406
+1972,Summer,North America,109
+1972,Summer,Oceania,20
+1972,Summer,South America,6
+1972,Winter,Asia,3
+1972,Winter,Europe,93
+1972,Winter,North America,9
+1976,Summer,Asia,38
+1976,Summer,Europe,438
+1976,Summer,North America,125
+1976,Summer,Oceania,9
+1976,Summer,South America,3
+1976,Winter,Europe,98
+1976,Winter,North America,13
+1980,Summer,Africa,8
+1980,Summer,Asia,11
+1980,Summer,Europe,570
+1980,Summer,North America,27
+1980,Summer,Oceania,9
+1980,Summer,South America,6
+1980,Winter,Asia,1
+1980,Winter,Europe,100
+1980,Winter,North America,14
+1984,Summer,Africa,13
+1984,Summer,Asia,87
+1984,Summer,Europe,310
+1984,Summer,North America,230
+1984,Summer,Oceania,35
+1984,Summer,South America,13
+1984,Winter,Asia,1
+1984,Winter,Europe,104
+1984,Winter,North America,12
+1988,Summer,Africa,14
+1988,Summer,Asia,81
+1988,Summer,Europe,494
+1988,Summer,North America,111
+1988,Summer,Oceania,27
+1988,Summer,South America,12
+1988,Winter,Asia,1
+1988,Winter,Europe,126
+1988,Winter,North America,11
+1992,Summer,Africa,25
+1992,Summer,Asia,129
+1992,Summer,Europe,449
+1992,Summer,North America,164
+1992,Summer,Oceania,37
+1992,Summer,Other,3
+1992,Summer,South America,7
+1992,Winter,Asia,15
+1992,Winter,Europe,134
+1992,Winter,North America,18
+1992,Winter,Oceania,1
+1994,Winter,Asia,18
+1994,Winter,Europe,135
+1994,Winter,North America,26
+1994,Winter,Oceania,1
+1996,Summer,Africa,34
+1996,Summer,Asia,126
+1996,Summer,Europe,455
+1996,Summer,North America,160
+1996,Summer,Oceania,48
+1996,Summer,South America,19
+1998,Winter,Asia,26
+1998,Winter,Europe,147
+1998,Winter,North America,28
+1998,Winter,Oceania,1
+2000,Summer,Africa,35
+2000,Summer,Asia,145
+2000,Summer,Europe,507
+2000,Summer,North America,159
+2000,Summer,Oceania,62
+2000,Summer,South America,19
+2002,Winter,Asia,14
+2002,Winter,Europe,167
+2002,Winter,North America,51
+2002,Winter,Oceania,2
+2004,Summer,Africa,35
+2004,Summer,Asia,176
+2004,Summer,Europe,484
+2004,Summer,North America,153
+2004,Summer,Oceania,55
+2004,Summer,South America,24
+2006,Winter,Asia,23
+2006,Winter,Europe,178
+2006,Winter,North America,49
+2006,Winter,Oceania,2
+2008,Summer,Africa,41
+2008,Summer,Asia,211
+2008,Summer,Europe,451
+2008,Summer,North America,173
+2008,Summer,Oceania,55
+2008,Summer,South America,27
+2010,Winter,Asia,31
+2010,Winter,Europe,161
+2010,Winter,North America,63
+2010,Winter,Oceania,3
+2012,Summer,Africa,34
+2012,Summer,Asia,218
+2012,Summer,Europe,467
+2012,Summer,North America,165
+2012,Summer,Oceania,48
+2012,Summer,South America,30
+2014,Winter,Asia,26
+2014,Winter,Europe,213
+2014,Winter,North America,53
+2014,Winter,Oceania,3
+2016,Summer,Africa,45
+2016,Summer,Asia,209
+2016,Summer,Europe,459
+2016,Summer,North America,176
+2016,Summer,Oceania,48
+2016,Summer,Other,2
+2016,Summer,South America,34
