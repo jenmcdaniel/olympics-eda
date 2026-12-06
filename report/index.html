@@ -79,6 +79,9 @@
      so this wrapper breaks out of the column and scrolls sideways on mid-size screens. */
   .viz-wrap { width: min(1200px, calc(100vw - 24px)); position: relative; left: 50%; transform: translateX(-50%);
               overflow-x: auto; margin: 18px 0 8px; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .slides-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9.5; margin: 18px 0 8px; border: 1px solid var(--line);
+                 border-radius: 16px; overflow: hidden; background: #fff; }
+  .slides-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .viz-note { font-size: .88rem; color: var(--muted); }
   code { background: var(--sea-soft); color: var(--sea); padding: 1px 6px; border-radius: 4px; font-size: .9em; }
 
@@ -102,6 +105,7 @@
     <div class="tags"><span class="tag">Python · pandas</span><span class="tag">SQL (MySQL)</span><span class="tag">Data cleaning</span><span class="tag">Tableau</span></div>
     <div class="links">
       <a class="btn primary" href="https://github.com/jenmcdaniel/olympics-eda">View code on GitHub</a>
+      <a class="btn light" href="#slides">View the slides</a>
       <a class="btn light" href="#dashboards">Explore the dashboards</a>
       <a class="btn light" href="https://github.com/jenmcdaniel/olympics-eda/blob/main/notebooks/olympics_eda.ipynb">Open the notebook</a>
     </div>
@@ -262,7 +266,7 @@
     <table>
       <tr><th>File</th><th>What it holds</th><th class="num">Rows</th></tr>
       <tr><td><a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">athlete_events.csv</a></td><td>One row per athlete per event: age, height, weight, team, sport, medal</td><td class="num">271,116</td></tr>
-      <tr><td>noc_regions.csv</td><td>NOC code → country / region lookup</td><td class="num">230</td></tr>
+      <tr><td><a href="https://www.kaggle.com/datasets/heesoo37/120-years-of-olympic-history-athletes-and-results">noc_regions.csv</a></td><td>NOC code → country / region lookup</td><td class="num">230</td></tr>
       <tr><td><a href="https://www.kaggle.com/datasets/piterfm/olympic-games-medals-19862018">olympic_hosts.csv</a></td><td>Host country and dates for each Games</td><td class="num">53</td></tr>
     </table>
     <p><b>Why this dataset.</b> When this project began, few public Olympic datasets went past 2016, and the ones that reached 2020 were far less complete. This one has every athlete entry with its NOC code and the full event listing, which the sport-by-sport and nation-by-nation comparisons depend on.</p>
@@ -340,6 +344,15 @@
     </figure>
     <p>The USA's own record fits the pattern: Salt Lake City 2002 lifted it from 8.3% to 14.5% of Winter medals. The biggest lifts came from Greece at Athens 2004 (3.0× its usual share) and Japan at Nagano 1998 (2.5×).</p>
     <p><i>Caveats:</i> the comparison window is short, and some nations were improving throughout (Great Britain before London 2012). Later doping disqualifications, notably from Sochi 2014, are not reflected in this dataset. This is a strong pattern, not a measured cause.</p>
+  </section>
+
+  <section id="slides">
+    <h2>The presentation</h2>
+    <p>The full case study as a 29-slide deck: the question, where the gaps are, the competition, and the recommendations, with appendices on the data and dashboards.</p>
+    <div class="slides-wrap">
+      <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vRFb_Jh1FfPG08BZr8n7Ni9pVWdCSWEzEEs66yKzTEOHWIm8S20465hLhDJi1K1f9vpWSXddvGBk1BX/pubembed?start=false&amp;loop=false&amp;delayms=3000" title="Slide deck: Where Can Team USA Win More Olympic Medals?" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <p class="viz-note"><a href="Team_USA_Olympic_Medals_Deck.pdf" download>Download slides (PDF)</a> · Slides not loading? <a href="https://docs.google.com/presentation/d/e/2PACX-1vRFb_Jh1FfPG08BZr8n7Ni9pVWdCSWEzEEs66yKzTEOHWIm8S20465hLhDJi1K1f9vpWSXddvGBk1BX/pub?start=false&amp;loop=false&amp;delayms=3000">Open them in Google Slides</a>.</p>
   </section>
 
   <section id="dashboards">
